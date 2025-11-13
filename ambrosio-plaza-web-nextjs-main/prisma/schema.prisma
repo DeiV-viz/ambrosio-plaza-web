@@ -1,0 +1,109 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Modelo para administradores
+model Admin {
+  id        String   @id @default(cuid())
+  username  String   @unique
+  password  String
+  email     String?  @unique
+  nombre    String?
+  activo    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Modelo para materias
+model Materia {
+  id        Int      @id @default(autoincrement())
+  nombre    String
+  docente   String
+  anio      Int      // 1-5 (Primer año a Quinto año)
+  activa    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([anio])
+}
+
+// Modelo para pagos
+model Pago {
+  id            Int      @id @default(autoincrement())
+  periodo       String
+  concepto      String
+  monto         String
+  fechaLimite   DateTime
+  observaciones String?
+  activo        Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([fechaLimite])
+}
+
+// Modelo para eventos del calendario
+model Evento {
+  id          Int      @id @default(autoincrement())
+  fecha       DateTime
+  titulo      String
+  descripcion String
+  categoria   String   // "Académico" | "Comunidad" | "Administrativo" | "Especial"
+  activo      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([fecha])
+}
+
+// Modelo para períodos de inscripción
+model PeriodoInscripcion {
+  id          Int      @id @default(autoincrement())
+  periodo     String
+  fechaInicio DateTime
+  fechaFin    DateTime
+  matricula   String
+  descripcion String
+  modalidad   String   // "Nuevos ingresos" | "Regulares" | "Traslados" | "General"
+  activo      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([fechaInicio, fechaFin])
+}
+
+// Modelo para requisitos de inscripción
+model RequisitoInscripcion {
+  id          Int      @id @default(autoincrement())
+  categoria   String   // "Nuevos ingresos" | "Regulares" | "Traslados"
+  descripcion String
+  orden       Int      @default(0)
+  activo      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([categoria])
+}
+
+// Modelo para información de contacto
+model Contacto {
+  id          Int      @id @default(autoincrement())
+  tipo        String   // "telefono" | "email" | "direccion" | "red_social"
+  valor       String
+  etiqueta    String?  // Ej: "Teléfono principal", "Instagram", etc.
+  orden       Int      @default(0)
+  activo      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([tipo])
+}
+
